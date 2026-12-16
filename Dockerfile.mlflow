@@ -2,13 +2,8 @@ FROM python:3.12-slim
 
 ARG MLFLOW_VERSION
 
-ENV PIP_DEFAULT_TIMEOUT=120 \
-    PIP_RETRIES=10
-
-RUN --mount=type=cache,target=/root/.cache/pip \
-    pip install psycopg2-binary
-
-RUN --mount=type=cache,target=/root/.cache/pip \
-    pip install mlflow==${MLFLOW_VERSION}
+COPY wheelhouse /wheelhouse
+RUN pip install --no-cache-dir --no-index --find-links=/wheelhouse \
+    mlflow==${MLFLOW_VERSION} psycopg2-binary
 
 EXPOSE 5000
