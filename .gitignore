@@ -2,3 +2,7 @@
 model.joblib
 data/
 __pycache__/
+.env
+mlruns/
+mlartifacts/
+mlflow.db
