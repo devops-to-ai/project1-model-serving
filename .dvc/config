@@ -1,2 +1,5 @@
 [core]
     analytics = false
+    remote = localstore
+['remote "localstore"']
+    url = /home/mlops/dvc-storage/credit-default
