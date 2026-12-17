@@ -1,0 +1,17 @@
+stages:
+  download:
+    cmd: python download_data.py
+    outs:
+    - data/raw/credit_default.csv
+  train:
+    cmd: python train.py
+    deps:
+    - data/raw/credit_default.csv
+    - train.py
+    params:
+    - train
+    outs:
+    - model.joblib
+    metrics:
+    - metrics.json:
+        cache: false

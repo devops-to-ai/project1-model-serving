@@ -1,0 +1,36 @@
+schema: '2.0'
+stages:
+  download:
+    cmd: python download_data.py
+    outs:
+    - path: data/raw/credit_default.csv
+      hash: md5
+      md5: 4acdad6b4ae84c48332c312a473f140c
+      size: 2698292
+  train:
+    cmd: python train.py
+    deps:
+    - path: data/raw/credit_default.csv
+      hash: md5
+      md5: 4acdad6b4ae84c48332c312a473f140c
+      size: 2698292
+    - path: train.py
+      hash: md5
+      md5: e64aa96b62fcf2dacc4ced7553999fdd
+      size: 1367
+    params:
+      params.yaml:
+        train:
+          n_estimators: 200
+          max_depth: 8
+          test_size: 0.2
+          random_state: 42
+    outs:
+    - path: metrics.json
+      hash: md5
+      md5: 883f34137d4d23f502d755d512a5254b
+      size: 43
+    - path: model.joblib
+      hash: md5
+      md5: f3617c6a7358034d7056b2f360199ba6
+      size: 7940473
