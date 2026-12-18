@@ -1,0 +1,188 @@
+apiVersion: v1
+items:
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    annotations:
+      deployment.kubernetes.io/revision: "2"
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"name":"prometheus","namespace":"monitoring"},"spec":{"replicas":1,"selector":{"matchLabels":{"app":"prometheus"}},"template":{"metadata":{"labels":{"app":"prometheus"}},"spec":{"containers":[{"args":["--config.file=/etc/prometheus/prometheus.yml","--storage.tsdb.retention.time=24h"],"image":"prom/prometheus:v3.5.0","imagePullPolicy":"IfNotPresent","name":"prometheus","ports":[{"containerPort":9090}],"volumeMounts":[{"mountPath":"/etc/prometheus","name":"config"},{"mountPath":"/prometheus","name":"data"}]}],"serviceAccountName":"prometheus","volumes":[{"configMap":{"name":"prometheus-config"},"name":"config"},{"emptyDir":{},"name":"data"}]}}}}
+    creationTimestamp: "2026-12-17T11:26:32Z"
+    generation: 2
+    name: prometheus
+    namespace: monitoring
+    resourceVersion: "11031"
+    uid: 307f5c01-00d4-4b5c-9977-1ec1435dcb06
+  spec:
+    progressDeadlineSeconds: 600
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app: prometheus
+    strategy:
+      rollingUpdate:
+        maxSurge: 25%
+        maxUnavailable: 25%
+      type: RollingUpdate
+    template:
+      metadata:
+        annotations:
+          kubectl.kubernetes.io/restartedAt: "2026-12-17T11:56:03Z"
+        labels:
+          app: prometheus
+      spec:
+        containers:
+        - args:
+          - --config.file=/etc/prometheus/prometheus.yml
+          - --storage.tsdb.retention.time=24h
+          image: prom/prometheus:v3.5.0
+          imagePullPolicy: IfNotPresent
+          name: prometheus
+          ports:
+          - containerPort: 9090
+            protocol: TCP
+          resources: {}
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+          - mountPath: /etc/prometheus
+            name: config
+          - mountPath: /prometheus
+            name: data
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        serviceAccount: prometheus
+        serviceAccountName: prometheus
+        terminationGracePeriodSeconds: 30
+        volumes:
+        - configMap:
+            defaultMode: 420
+            name: prometheus-config
+          name: config
+        - emptyDir: {}
+          name: data
+  status:
+    availableReplicas: 1
+    conditions:
+    - lastTransitionTime: "2026-12-17T11:26:32Z"
+      lastUpdateTime: "2026-12-17T11:26:32Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    - lastTransitionTime: "2026-12-17T11:26:32Z"
+      lastUpdateTime: "2026-12-17T11:56:04Z"
+      message: ReplicaSet "prometheus-5d7c67b6b7" has successfully progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+    observedGeneration: 2
+    readyReplicas: 1
+    replicas: 1
+    terminatingReplicas: 0
+    updatedReplicas: 1
+- apiVersion: v1
+  kind: Service
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","kind":"Service","metadata":{"annotations":{},"name":"prometheus","namespace":"monitoring"},"spec":{"ports":[{"port":9090,"targetPort":9090}],"selector":{"app":"prometheus"}}}
+    creationTimestamp: "2026-12-17T11:26:32Z"
+    name: prometheus
+    namespace: monitoring
+    resourceVersion: "8352"
+    uid: 881eae8d-36c5-4b55-94d7-70cd9c7c436f
+  spec:
+    clusterIP: 10.96.113.150
+    clusterIPs:
+    - 10.96.113.150
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - port: 9090
+      protocol: TCP
+      targetPort: 9090
+    selector:
+      app: prometheus
+    sessionAffinity: None
+    type: ClusterIP
+  status:
+    loadBalancer: {}
+- apiVersion: v1
+  data:
+    ca.crt: |
+      -----BEGIN CERTIFICATE-----
+      MIIDBTCCAe2gAwIBAgIIJD+9XPjE6VEwDQYJKoZIhvcNAQELBQAwFTETMBEGA1UE
+      AxMKa3ViZXJuZXRlczAeFw0yNjEyMTcwOTA5MDVaFw0zNjEyMTQwOTE0MDVaMBUx
+      EzARBgNVBAMTCmt1YmVybmV0ZXMwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEK
+      AoIBAQC6B9pa2vvzTJ1N1bALiQX+KapwskENVOItiGo+RpZNIHWlyI/vQI/PQ6wA
+      NRD1N+1a3CONvOr4FGC3R2LosippBkqNS7QdLbuf/t4NjPo0xNm8qAXW9CZEVC1x
+      AeJo4Z+wB9KKf8BxXIg0loQ3jLu4E3FW4iPiSmyfuyHvnCXYWn5o01IL52vGHqwc
+      v2hM2FSCTFDgjFWZF1TCjknI0SwzeOgQoFv+9//LIy6QG8AePweqQf9OXLcnNR1a
+      qlz8//fEPBARKuL/K+lcdqL6rNPKwZNnlJgzoQ/FKpdca1a0A9PIaD1c1+ikco1R
+      MqDP524KBhctnoXzAuCkJ2mjAxsdAgMBAAGjWTBXMA4GA1UdDwEB/wQEAwICpDAP
+      BgNVHRMBAf8EBTADAQH/MB0GA1UdDgQWBBRYt6Rz11ASsLQFHrDhHAJqfC4M8zAV
+      BgNVHREEDjAMggprdWJlcm5ldGVzMA0GCSqGSIb3DQEBCwUAA4IBAQBpgWyDUt8+
+      j2a4q8Dl3BXadBd/QCpIsIWfEC4ZwKMy+fGycNP79evtyY+DndachrMSdC67i8KA
+      WjDxFj18fkr36UFjoy/5qEjtapsY/h8lx2aVCKcIZLZMKL/r6GWsTpxQ+XCaXqSP
+      1cV3xULk92OiWJ/Pv57Qf2xTl3iU77psFaCFL8p8/7UzsYmf/3XcUSUnqbuJ/mx5
+      lSWUCP9c7ttMX+yBP9NZ8FOS2FE645/Off3i9D891NKL/nWUG4RDKmUWI1Jvhb2+
+      jt/efqHMvklUZ44E1w3JsryLCAB269SQC7Be8PxNY6K9wkVjMSIR/+b/iwLwCdY8
+      dsU1rQ4tX8WA
+      -----END CERTIFICATE-----
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubernetes.io/description: Contains a CA bundle that can be used to verify the
+        kube-apiserver when using internal endpoints such as the internal service
+        IP or kubernetes.default.svc. No other usage is guaranteed across distributions
+        of Kubernetes clusters.
+    creationTimestamp: "2026-12-17T11:26:32Z"
+    name: kube-root-ca.crt
+    namespace: monitoring
+    resourceVersion: "8343"
+    uid: 4c386ab7-953c-42c5-806b-06e903c5d3cc
+- apiVersion: v1
+  data:
+    prometheus.yml: |
+      global:
+        scrape_interval: 15s
+      scrape_configs:
+        - job_name: credit-default-api
+          kubernetes_sd_configs:
+            - role: pod
+          relabel_configs:
+            - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+              action: keep
+              regex: 'true'
+            - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+              action: replace
+              target_label: __metrics_path__
+              regex: (.+)
+            - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
+              action: replace
+              regex: ([^:]+)(?::\d+)?;(\d+)
+              replacement: $1:$2
+              target_label: __address__
+            - source_labels: [__meta_kubernetes_pod_name]
+              target_label: pod
+            - source_labels: [__meta_kubernetes_namespace]
+              target_label: namespace
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","data":{"prometheus.yml":"global:\n  scrape_interval: 15s\nscrape_configs:\n  - job_name: credit-default-api\n    kubernetes_sd_configs:\n      - role: pod\n    relabel_configs:\n      - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]\n        action: keep\n        regex: 'true'\n      - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]\n        action: replace\n        target_label: __metrics_path__\n        regex: (.+)\n      - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]\n        action: replace\n        regex: ([^:]+)(?::\\d+)?;(\\d+)\n        replacement: $1:$2\n        target_label: __address__\n      - source_labels: [__meta_kubernetes_pod_name]\n        target_label: pod\n      - source_labels: [__meta_kubernetes_namespace]\n        target_label: namespace\n"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"prometheus-config","namespace":"monitoring"}}
+    creationTimestamp: "2026-12-17T11:26:32Z"
+    name: prometheus-config
+    namespace: monitoring
+    resourceVersion: "8346"
+    uid: 507afaec-8b7d-4676-979d-95d163697837
+kind: List
+metadata:
+  resourceVersion: ""

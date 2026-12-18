@@ -22,15 +22,15 @@ stages:
       params.yaml:
         train:
           n_estimators: 200
-          max_depth: 8
+          max_depth: 12
           test_size: 0.2
           random_state: 42
     outs:
     - path: metrics.json
       hash: md5
-      md5: 883f34137d4d23f502d755d512a5254b
+      md5: f62f7e1c054a4d88a7e8b1a9df65df32
       size: 43
     - path: model.joblib
       hash: md5
-      md5: f3617c6a7358034d7056b2f360199ba6
-      size: 7940473
+      md5: 44daaeb724e63af59f1bb3db967ae957
+      size: 34365993

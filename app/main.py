@@ -1,15 +1,31 @@
 import os
 from contextlib import asynccontextmanager
-
+import time
 import joblib
 import pandas as pd
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
 from pydantic import BaseModel, Field
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 
 MODEL_PATH = os.getenv("MODEL_PATH", "model.joblib")
 THRESHOLD = float(os.getenv("THRESHOLD", "0.5"))
 
 state = {}
+
+REQUESTS = Counter(
+    'api_requests_total', 'Total API requests', ['method', 'endpoint', 'status']
+)
+LATENCY = Histogram(
+    'api_request_duration_seconds', 'Request latency in seconds', ['endpoint']
+)
+PROBABILITY = Histogram(
+    'model_default_probability',
+    'Distribution of predicted default probability',
+    buckets=[0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0],
+)
+PREDICTIONS = Counter(
+    'model_predictions_total', 'Predictions by class', ['prediction']
+)
 
 
 @asynccontextmanager
@@ -22,6 +38,21 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Credit Default API", version="0.1.0", lifespan=lifespan)
 
+@app.middleware('http')
+async def track_requests(request: Request, call_next):
+    start = time.perf_counter()
+    response = await call_next(request)
+    route = request.scope.get('route')
+    endpoint = route.path if route else 'unmatched'
+    if endpoint != '/metrics':
+        LATENCY.labels(endpoint).observe(time.perf_counter() - start)
+        REQUESTS.labels(request.method, endpoint, str(response.status_code)).inc()
+    return response
+
+
+@app.get('/metrics')
+def metrics():
+    return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
 class CreditApplication(BaseModel):
     LIMIT_BAL: float = Field(..., ge=0)
@@ -72,8 +103,12 @@ def predict(application: CreditApplication):
     # Build a one-row DataFrame in the exact column order used in training
     row = pd.DataFrame([application.model_dump()])[list(model.feature_names_in_)]
     probability = float(model.predict_proba(row)[0, 1])
+    prediction = int(probability >= THRESHOLD)
+    PROBABILITY.observe(probability)
+    PREDICTIONS.labels(prediction=str(prediction)).inc()
     return {
-        "default_probability": round(probability, 4),
-        "prediction": int(probability >= THRESHOLD),
-        "threshold": THRESHOLD,
+        'default_probability': round(probability, 4),
+        'prediction': prediction,
+        'threshold': THRESHOLD,
     }
+

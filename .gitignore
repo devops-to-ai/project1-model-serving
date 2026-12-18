@@ -6,3 +6,4 @@ mlartifacts/
 mlflow.db
 wheelhouse/
 /model.joblib
+prom.tar

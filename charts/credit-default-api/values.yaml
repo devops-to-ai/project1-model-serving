@@ -1,0 +1,27 @@
+replicaCount: 2
+
+image:
+  repository: credit-default-api
+  tag: '0.2'
+  pullPolicy: IfNotPresent
+
+threshold: 0.5
+
+service:
+  port: 80
+  targetPort: 8000
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 50
+
