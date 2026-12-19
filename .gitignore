@@ -6,4 +6,6 @@ mlartifacts/
 mlflow.db
 wheelhouse/
 /model.joblib
-prom.tar
+prom.tar.venv-pipeline/
+reports/
+data/current/
